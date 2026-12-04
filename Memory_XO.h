@@ -1,5 +1,8 @@
 #pragma once 
 #include "BoardGame_Framework.h"
+#include<optional>
+#include<limits>
+#include<algorithm>
 
 class MyXOBoard : public bgf::Board<char> {
 private:
@@ -19,6 +22,15 @@ std::unique_ptr<bgf::Board<char>> clone() const override ;
 std::vector<bgf::Move<char>> get_valid_moves(char symbol) const override;
 
 };
+class MyXOAIPlayer : public bgf::Player<char> {
+    private:
+     char opponent_symbol() const;
+     int minimax( bgf::Board<char>& sim_board,int depth, bool is_maximizing) const;
+     public:
+     MyXOAIPlayer(std::string name, char symbol);
+     std::optional<bgf::Move<char>>choose_move() override;
+};
+
     class MyXOUI : public bgf::ConsoleUI<char> {
     public:
     MyXOUI();

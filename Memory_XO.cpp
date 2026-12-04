@@ -54,6 +54,9 @@ std::array<std::shared_ptr<bgf::Player<char>>, 2> MyXOUI::setup_players() {
         if (type == bgf::PlayerType::RANDOM ) {
             players[i] = std::make_shared<bgf::RandomPlayer<char>>(name, symbol);
         } 
+        else if (type == bgf::PlayerType::AI) {
+            players[i] = std::make_shared<MyXOAIPlayer>(name, symbol);
+        }
         else {
             players[i] = std::make_shared<bgf::Player<char>>(name, symbol, type);
         }
@@ -109,9 +112,73 @@ std::vector<std::vector<char>> MyXOBoard::get_display_matrix() const {
 ///////////////////////////////////// smart ai /////////////////////////////////////
 std::unique_ptr<bgf::Board<char>> MyXOBoard::clone() const {
     // اكتبي الكود هنا 
+    return std::make_unique<MyXOBoard>(*this);
 }
 
 std::vector<bgf::Move<char>> MyXOBoard::get_valid_moves(char symbol) const {
     // اكتبي الكود هنا 
+    std::vector<bgf::Move<char>> valid_moves;
+    for (int i = 0; i < rows; ++i) {
+        for (int j = 0; j < columns; ++j) {
+            if (board[i][j] == BLANK) {
+                valid_moves.emplace_back(i, j, symbol);
+            }
+        }
+    }
+    return valid_moves;
 }
-    
+
+
+MyXOAIPlayer::MyXOAIPlayer(std::string name, char symbol)
+    : bgf::Player<char>(std::move(name), symbol, bgf::PlayerType::AI) {}
+
+char MyXOAIPlayer::opponent_symbol() const {
+    return (symbol == 'X') ? 'O' : 'X';
+}
+
+int MyXOAIPlayer::minimax(bgf::Board<char>& b, int depth, bool maximizing) const {
+    bgf::Player<char> me("me", symbol, bgf::PlayerType::AI);
+    bgf::Player<char> opp("opp", opponent_symbol(), bgf::PlayerType::HUMAN);
+
+    if (b.is_win(me))  return 10 - depth;
+    if (b.is_win(opp)) return depth - 10;
+    if (b.is_draw(me)) return 0;
+
+    char turn = maximizing ? symbol : opponent_symbol();
+    auto moves = b.get_valid_moves(turn);
+    if (moves.empty()) return 0;
+
+    int best = maximizing ? std::numeric_limits<int>::min()
+                          : std::numeric_limits<int>::max();
+    for (const auto& m : moves) {
+        b.update_board(m);
+        int score = minimax(b, depth + 1, !maximizing);
+        b.undo_move(m);
+        best = maximizing ? std::max(best, score) : std::min(best, score);
+    }
+    return best;
+}
+
+std::optional<bgf::Move<char>> MyXOAIPlayer::choose_move() {
+    const bgf::Board<char>* real = get_board_ptr();
+    if (!real) return std::nullopt;
+
+    auto sim = real->clone();
+    if (!sim) return std::nullopt;
+
+    auto moves = sim->get_valid_moves(symbol);
+    if (moves.empty()) return std::nullopt;
+
+    int best_score = std::numeric_limits<int>::min();
+    std::optional<bgf::Move<char>> best_move;
+    for (const auto& m : moves) {
+        sim->update_board(m);
+        int score = minimax(*sim, 1, false);
+        sim->undo_move(m);
+        if (score > best_score) {
+            best_score = score;
+            best_move = m;
+        }
+    }
+    return best_move;
+}
