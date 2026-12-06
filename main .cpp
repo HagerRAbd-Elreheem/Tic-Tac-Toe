@@ -3,6 +3,7 @@
 #include "Memory_XO.h"
 #include "SUS.h"
 #include "connect_4.h"
+#include "numerical_XO.h"
 #include <iostream>
 
 void play_xo() {
@@ -37,6 +38,14 @@ void play_connect_4() {
     bgf::GameEngine<char> game(board, players, ui);
     game.run();
 }
+void Play_numericalXO(){
+    auto board = std::make_shared<NumericalXO>();
+    auto ui = std::make_shared<NumericalXOConsoleUI>();
+    auto players = ui->setup_players();
+
+    bgf::GameEngine<int> engine(board, players, ui);
+    engine.run();
+}
 
 int main() {
     while (true) {
@@ -47,6 +56,7 @@ int main() {
             <<"2.SUS\n"
             <<"3.Memory X-O (3x3)\n"
             <<"4.connect_4\n"
+            <<"5.numerical_XO\n"
             << "0. Exit\n"
             << "Choose a game: ";
 
@@ -71,7 +81,10 @@ int main() {
             break;
         case 4:
             play_connect_4();
-            break;    
+            break;   
+        case 5:
+            Play_numericalXO();
+            break;
         default:
             std::cout << "Invalid choice. Try again.\n";
             break;
