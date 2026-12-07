@@ -1,4 +1,4 @@
-#include"4×4_XO.h"
+#include"FourByFour_XO.h"
 #include <iostream>
 #include <limits>
 #include <vector>
