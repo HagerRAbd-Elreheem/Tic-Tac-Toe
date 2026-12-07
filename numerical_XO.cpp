@@ -190,18 +190,32 @@ std::array<std::shared_ptr<bgf::Player<int>>, 2> NumericalXOConsoleUI::setup_pla
 
 std::optional<bgf::Move<int>> NumericalXOConsoleUI::get_human_move(const bgf::Player<int>& player) {
     int x, y, num;
-    int id = player.get_symbol();
+    int id = player.get_symbol(); 
+    while (true) {
+        std::cout << player.get_name() << " Turn (" 
+                  << (id == 1 ? "Odd numbers only: 1, 3, 5, 7, 9" : "Even numbers only: 2, 4, 6, 8") << "):\n";
+        
+        std::cout << "Enter row (0-2), col (0-2), and your number: ";
 
-    std::cout << "\n" << player.get_name() << " Turn (" 
-              << (id == 1 ? "Odd: 1,3,5,7,9" : "Even: 2,4,6,8") << "):\n";
-    
-    std::cout << "Enter x (row 0-2), y (col 0-2), and the number you want to play: ";
+        if (!(std::cin >> x >> y >> num)) {
+            std::cin.clear();
+            std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+            std::cout << "Invalid input Please enter three numbers\n";
+            continue;
+        }
 
-    while (!(std::cin >> x >> y >> num) || x < 0 || x > 2 || y < 0 || y > 2) {
-        std::cin.clear();
-        std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
-        std::cout << "Invalid input. Please enter valid x, y (0-2) and your chosen number: ";
+        if (x < 0 || x > 2 || y < 0 || y > 2) {
+            std::cout << "Error: Row and column must be between 0 and 2\n";
+            continue;
+        }
+        if (id == 1 && (num != 1 && num != 3 && num != 5 && num != 7 && num != 9)) {
+            std::cout << "Error: Player 1 must choose ODD number (1, 3, 5, 7, 9)\n";
+            continue;
+        }
+        if (id == 2 && (num != 2 && num != 4 && num != 6 && num != 8)) {
+            std::cout << "Error: Player 2 must choose EVEN number (2, 4, 6, 8)\n";
+            continue;
+        }
+        return bgf::Move<int>(x, y, num);
     }
-
-    return bgf::Move<int>(x, y, num);
 }
