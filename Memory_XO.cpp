@@ -2,11 +2,11 @@
 #include <iostream>
 #include <limits>
 
-MyXOBoard::MyXOBoard () : bgf::Board<char> (3,3,BLANK)
+MemoryBoard::MemoryBoard () : bgf::Board<char> (3,3,BLANK)
 {
 }
 
-bool MyXOBoard::update_board(const bgf::Move<char>& move) {
+bool MemoryBoard::update_board(const bgf::Move<char>& move) {
     int x = move.get_x();
     int y = move.get_y();
     if (!in_bounds(x, y) || board[x][y] != BLANK) {
@@ -16,7 +16,7 @@ bool MyXOBoard::update_board(const bgf::Move<char>& move) {
     n_moves++;
     return true;   
 }
-bool MyXOBoard::is_win(const bgf::Player<char>& player) const {
+bool MemoryBoard::is_win(const bgf::Player<char>& player) const {
     char symbol = player.get_symbol();
     for (int i = 0; i < rows; ++i) {
         if (board[i][0] == symbol && board[i][1] == symbol && board[i][2] == symbol) {
@@ -36,13 +36,13 @@ bool MyXOBoard::is_win(const bgf::Player<char>& player) const {
     }
     return false;
 }
-bool MyXOBoard::is_draw(const bgf::Player<char>& player) const {
+bool MemoryBoard::is_draw(const bgf::Player<char>& player) const {
     return n_moves == rows * columns && !is_win(player);
 }
-MyXOUI::MyXOUI() : bgf::ConsoleUI<char>(3) {
+MemoryUI::MemoryUI() : bgf::ConsoleUI<char>(3) {
 }
 
-std::array<std::shared_ptr<bgf::Player<char>>, 2> MyXOUI::setup_players() {
+std::array<std::shared_ptr<bgf::Player<char>>, 2> MemoryUI::setup_players() {
     std::array<std::shared_ptr<bgf::Player<char>>, 2> players;
     
     for (int i = 0; i < 2; ++i) {
@@ -55,7 +55,7 @@ std::array<std::shared_ptr<bgf::Player<char>>, 2> MyXOUI::setup_players() {
             players[i] = std::make_shared<bgf::RandomPlayer<char>>(name, symbol);
         } 
         else if (type == bgf::PlayerType::AI) {
-            players[i] = std::make_shared<MyXOAIPlayer>(name, symbol);
+            players[i] = std::make_shared<MemoryAIPlayer>(name, symbol);
         }
         else {
             players[i] = std::make_shared<bgf::Player<char>>(name, symbol, type);
@@ -63,7 +63,7 @@ std::array<std::shared_ptr<bgf::Player<char>>, 2> MyXOUI::setup_players() {
     }
     return players;
 }
-std::optional<bgf::Move<char>> MyXOUI::get_human_move(const bgf::Player<char>& player) {
+std::optional<bgf::Move<char>> MemoryUI::get_human_move(const bgf::Player<char>& player) {
     int x, y;
     
     while (true) {
@@ -82,7 +82,7 @@ std::optional<bgf::Move<char>> MyXOUI::get_human_move(const bgf::Player<char>& p
         }
     }
 }
-bool MyXOBoard::undo_move(const bgf::Move<char>& move) {
+bool MemoryBoard::undo_move(const bgf::Move<char>& move) {
     int x = move.get_x();
     int y = move.get_y();
     
@@ -95,7 +95,7 @@ bool MyXOBoard::undo_move(const bgf::Move<char>& move) {
     return true;
 }
 // function خاصة بلعبة memory tic-tac-toe
-std::vector<std::vector<char>> MyXOBoard::get_display_matrix() const {
+std::vector<std::vector<char>> MemoryBoard::get_display_matrix() const {
     // بناخد نسخة من البورد الحقيقي
     std::vector<std::vector<char>> display_board = board; 
 // بنخبي الرموز 
@@ -110,12 +110,12 @@ std::vector<std::vector<char>> MyXOBoard::get_display_matrix() const {
     return display_board;
 }
 ///////////////////////////////////// smart ai /////////////////////////////////////
-std::unique_ptr<bgf::Board<char>> MyXOBoard::clone() const {
+std::unique_ptr<bgf::Board<char>> MemoryBoard::clone() const {
     // اكتبي الكود هنا 
-    return std::make_unique<MyXOBoard>(*this);
+    return std::make_unique<MemoryBoard>(*this);
 }
 
-std::vector<bgf::Move<char>> MyXOBoard::get_valid_moves(char symbol) const {
+std::vector<bgf::Move<char>> MemoryBoard::get_valid_moves(char symbol) const {
     // اكتبي الكود هنا 
     std::vector<bgf::Move<char>> valid_moves;
     for (int i = 0; i < rows; ++i) {
@@ -129,14 +129,14 @@ std::vector<bgf::Move<char>> MyXOBoard::get_valid_moves(char symbol) const {
 }
 
 
-MyXOAIPlayer::MyXOAIPlayer(std::string name, char symbol)
+MemoryAIPlayer::MemoryAIPlayer(std::string name, char symbol)
     : bgf::Player<char>(std::move(name), symbol, bgf::PlayerType::AI) {}
 
-char MyXOAIPlayer::opponent_symbol() const {
+char MemoryAIPlayer::opponent_symbol() const {
     return (symbol == 'X') ? 'O' : 'X';
 }
 
-int MyXOAIPlayer::minimax(bgf::Board<char>& b, int depth, bool maximizing) const {
+int MemoryAIPlayer::minimax(bgf::Board<char>& b, int depth, bool maximizing) const {
     bgf::Player<char> me("me", symbol, bgf::PlayerType::AI);
     bgf::Player<char> opp("opp", opponent_symbol(), bgf::PlayerType::HUMAN);
 
@@ -159,7 +159,7 @@ int MyXOAIPlayer::minimax(bgf::Board<char>& b, int depth, bool maximizing) const
     return best;
 }
 
-std::optional<bgf::Move<char>> MyXOAIPlayer::choose_move() {
+std::optional<bgf::Move<char>> MemoryAIPlayer::choose_move() {
     const bgf::Board<char>* real = get_board_ptr();
     if (!real) return std::nullopt;
 

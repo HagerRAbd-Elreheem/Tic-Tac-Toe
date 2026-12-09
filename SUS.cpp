@@ -45,7 +45,7 @@ bool SUSGame ::update_board(const bgf::Move<char>& move) {
    ++n_moves;
    int gained = countSUS() - before;
    if (sym =='S') score_s += gained;
-   else score_s += gained;
+   else score_u += gained;
    return true;
 }
 bool SUSGame::undo_move(const bgf::Move<char>& move) {

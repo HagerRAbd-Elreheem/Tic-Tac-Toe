@@ -1,44 +1,42 @@
 #include "BoardGame_Framework.h"
-#include "XO_Game.h"
-#include "Memory_XO.h"
 #include "SUS.h"
 #include "connect_4.h"
-#include "numerical_XO.h"
+#include "FourByFour_XO.h"
 #include "Pyramid_XO.h"
-#include"FourByFour_XO.h"
+#include "numerical_XO.h"
+#include "Memory_XO.h"
 #include <iostream>
 
-void play_xo() {
-    auto ui = std::make_shared<XOConsoleUI>();
-    auto board = std::make_shared<XOBoard>();
-    auto players = ui->setup_players();
-
-    bgf::GameEngine<char> game(board, players, ui);
-    game.run();
-}
-void play_SUS() {
-    auto ui = std::make_shared<SUSConsoleUI>();
+void Play_SUS() {
     auto board = std::make_shared<SUSGame>();
+    auto ui = std::make_shared<SUSConsoleUI>();
     auto players = ui->setup_players();
 
-    bgf::GameEngine<char> game(board, players, ui);
-    game.run();
+    bgf::GameEngine<char> engine(board, players, ui);
+    engine.run();
 }
-void play_memory_xo() {
-    auto ui = std::make_shared<MyXOUI>();
-    auto board = std::make_shared<MyXOBoard>();
-    auto players = ui->setup_players();
-
-    bgf::GameEngine<char> game(board, players, ui);
-    game.run();
-}
-void play_connect_4() {
-    auto ui = std::make_shared<connect_4BoardConsoleUI>();
+void Play_Connect4() {
     auto board = std::make_shared<connect_4Board>();
+    auto ui = std::make_shared<connect_4BoardConsoleUI>();
     auto players = ui->setup_players();
 
-    bgf::GameEngine<char> game(board, players, ui);
-    game.run();
+    bgf::GameEngine<char> engine(board, players, ui);
+    engine.run();
+}
+void Play_FourByFourXO() {
+    auto board = std::make_shared<FourByFourBoard>();
+    auto ui = std::make_shared<FourByFourUI>();
+    auto players = ui->setup_players(); 
+    bgf::GameEngine<char> engine(board, players, ui);
+    engine.run();
+}
+void Play_PyramidXO() {
+    auto board = std::make_shared<PyramidBoard>();
+    auto ui = std::make_shared<PyramidUI>();
+    auto players = ui->setup_players();
+
+    bgf::GameEngine<char> engine(board, players, ui);
+    engine.run();
 }
 void Play_numericalXO(){
     auto board = std::make_shared<NumericalXO>();
@@ -48,17 +46,9 @@ void Play_numericalXO(){
     bgf::GameEngine<int> engine(board, players, ui);
     engine.run();
 }
-void play_pyramid_xo() {
-    auto ui = std::make_shared<PyramidUI>();
-    auto board = std::make_shared<PyramidBoard>();
-    auto players = ui->setup_players();
-
-    bgf::GameEngine<char> game(board, players, ui);
-    game.run();
-}
-void play_4x4_xo() {
-    auto ui = std::make_shared<FourByFourUI>();
-    auto board = std::make_shared<FourByFourBoard>();
+void Play_MemoryXO() {
+    auto board = std::make_shared<MemoryBoard>();
+    auto ui = std::make_shared<MemoryUI>();
     auto players = ui->setup_players();
 
     bgf::GameEngine<char> game(board, players, ui);
@@ -70,13 +60,12 @@ int main() {
         std::cout << "\n==============================\n"
             << "   FCAI Board Games Menu\n"
             << "==============================\n"
-            << "1. Classic X-O (3x3)\n"
-            <<"2.SUS\n"
-            <<"3.Memory X-O (3x3)\n"
-            <<"4.connect_4\n"
-            <<"5.numerical_XO\n"
-            <<"6.Pyramid X-O\n"
-            <<"7.Four-by-Four X-O\n"
+            <<"1. SUS Game\n"
+            <<"2. Connect 4\n"
+            <<"3. Four By Four X-O\n"
+            <<"4. Pyramid X-O\n"
+            <<"5. numerical_XO\n"
+            <<"6. Memory X-O (3x3)\n"
             << "0. Exit\n"
             << "Choose a game: ";
 
@@ -91,25 +80,22 @@ int main() {
 
         switch (choice) {
         case 1:
-            play_xo();
+            Play_SUS();
             break;
         case 2:
-            play_SUS();  
-            break;  
+            Play_Connect4();
+            break;
         case 3:
-            play_memory_xo();
+            Play_FourByFourXO();
             break;
         case 4:
-            play_connect_4();
-            break;   
+            Play_PyramidXO();   
+            break;
         case 5:
             Play_numericalXO();
             break;
         case 6:
-            play_pyramid_xo();
-            break;
-        case 7:
-            play_4x4_xo();
+            Play_MemoryXO();
             break;
         default:
             std::cout << "Invalid choice. Try again.\n";

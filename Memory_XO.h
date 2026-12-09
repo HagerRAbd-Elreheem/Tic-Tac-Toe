@@ -4,12 +4,12 @@
 #include<limits>
 #include<algorithm>
 
-class MyXOBoard : public bgf::Board<char> {
+class MemoryBoard : public bgf::Board<char> {
 private:
     static constexpr char BLANK = '.';
 
 public:
-    MyXOBoard(); 
+    MemoryBoard(); 
 
     bool update_board(const bgf::Move<char>& move) override;
     bool is_win(const bgf::Player<char>& player) const override;
@@ -22,18 +22,18 @@ std::unique_ptr<bgf::Board<char>> clone() const override ;
 std::vector<bgf::Move<char>> get_valid_moves(char symbol) const override;
 
 };
-class MyXOAIPlayer : public bgf::Player<char> {
+class MemoryAIPlayer : public bgf::Player<char> {
     private:
      char opponent_symbol() const;
      int minimax( bgf::Board<char>& sim_board,int depth, bool is_maximizing) const;
      public:
-     MyXOAIPlayer(std::string name, char symbol);
+     MemoryAIPlayer(std::string name, char symbol);
      std::optional<bgf::Move<char>>choose_move() override;
 };
 
-    class MyXOUI : public bgf::ConsoleUI<char> {
+    class MemoryUI : public bgf::ConsoleUI<char> {
     public:
-    MyXOUI();
+    MemoryUI();
 
     std::array<std::shared_ptr<bgf::Player<char>>, 2> setup_players() override;
     std::optional<bgf::Move<char>> get_human_move(const bgf::Player<char>& player) override;
