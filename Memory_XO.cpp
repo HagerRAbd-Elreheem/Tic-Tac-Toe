@@ -111,12 +111,10 @@ std::vector<std::vector<char>> MemoryBoard::get_display_matrix() const {
 }
 ///////////////////////////////////// smart ai /////////////////////////////////////
 std::unique_ptr<bgf::Board<char>> MemoryBoard::clone() const {
-    // اكتبي الكود هنا 
     return std::make_unique<MemoryBoard>(*this);
 }
 
 std::vector<bgf::Move<char>> MemoryBoard::get_valid_moves(char symbol) const {
-    // اكتبي الكود هنا 
     std::vector<bgf::Move<char>> valid_moves;
     for (int i = 0; i < rows; ++i) {
         for (int j = 0; j < columns; ++j) {
