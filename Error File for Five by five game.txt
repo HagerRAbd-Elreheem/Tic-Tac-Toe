@@ -1,0 +1,14 @@
+**Error Cause and Solution**
+
+The main problem was related to input validation, board indexing, and random player move generation.
+
+The program was using zero-based indexing, while the input handling needed to convert user-entered indices correctly. Additionally, invalid input was not handled properly, which caused the program to repeatedly display the "Invalid move. Try again." message.
+
+Another issue was that the Random Player depended on the `get_valid_moves()` function, which was not implemented in the game board class. As a result, the computer could not find any available moves.
+
+**To fix these issues, we:**
+1. Updated the input system to accept indices from 1 to 5 and convert them into zero-based indices.
+2. Added proper input validation and error handling.
+3. Implemented `get_valid_moves()` to allow the Random Player to find and select empty cells.
+
+After applying these changes, the game worked correctly, and both the Human Player and Random Computer were able to play without errors.
