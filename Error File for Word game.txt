@@ -1,0 +1,167 @@
+
+WORD TIC-TAC-TOE – POTENTIAL ERRORS AND SOLUTIONS
+
+1. Linker Error: undefined reference to WordBoard::is_draw()
+
+Cause:
+- The function is declared in Word_Game.h but not implemented in Word_Game.cpp.
+- Word_Game.cpp is not included in the compilation command.
+
+Solution:
+Make sure is_draw() is implemented in Word_Game.cpp:
+
+bool WordBoard::is_draw(const bgf::Player<char>& player) const
+{
+    return (n_moves == rows * columns && !is_win(player));
+}
+
+Compile both files:
+
+g++ main.cpp Word_Game.cpp -o output/main.exe
+
+
+2. Linker Error: undefined reference to vtable for WordBoard
+
+Cause:
+- One or more virtual functions are declared but not implemented.
+- The implementation file is not linked.
+
+Solution:
+Make sure these functions are implemented:
+- update_board()
+- is_win()
+- is_draw()
+
+Also, make sure their signatures match exactly, including const.
+
+
+3. Invalid Move When Entering 0
+
+Cause:
+The program expects coordinates from 1 to 3, but the user enters 0 to 2.
+
+Solution:
+Use coordinates from 0 to 2:
+
+cout << "Enter row (0-2): ";
+cin >> row;
+
+cout << "Enter column (0-2): ";
+cin >> col;
+
+bgf::Move<char> move(row, col, letter);
+
+Do not subtract 1 from row or col.
+
+
+4. Invalid Move Despite Correct Coordinates
+
+Possible causes:
+- The selected cell is already occupied.
+- The row or column is outside the board boundaries.
+- The empty-cell symbol is incorrect.
+
+Solution:
+Check the conditions in update_board():
+
+if (!in_bounds(x, y))
+    return false;
+
+if (get_cell(x, y) != '.')
+    return false;
+
+
+5. dic.txt Cannot Be Opened
+
+Possible causes:
+- dic.txt is not in the program's working directory.
+- The file name is incorrect.
+- The dictionary file is empty or missing the required words.
+
+Solution:
+Make sure dic.txt is available in the working directory.
+
+You can check whether the file opens:
+
+ifstream file("dic.txt");
+
+if (!file.is_open())
+{
+    cout << "Could not open dic.txt\n";
+    return false;
+}
+
+
+6. Error Involving ifstream or string
+
+Cause:
+The required header files are missing.
+
+Solution:
+Add these headers to Word_Game.cpp:
+
+#include <fstream>
+#include <string>
+
+
+7. Detecting a Winning Word While Some Cells Are Empty
+
+Cause:
+The program compares a three-character sequence with the dictionary without checking whether all three cells are occupied.
+
+Solution:
+Before comparing the word with the dictionary, make sure none of its characters is '.'.
+
+
+8. Warning: Unused Player Parameter
+
+Cause:
+is_win() receives a player parameter to match the framework interface, but does not use it.
+
+Solution:
+This is only a warning, not an error, and it does not prevent the program from running.
+
+
+9. The Same Player Plays Again After an Invalid Move
+
+Cause:
+The program uses continue after an invalid move.
+
+Example:
+
+if (!board.update_board(move))
+{
+    cout << "Invalid move! Try again.\n";
+    continue;
+}
+
+Explanation:
+This is the expected behavior. The same player must try again until a valid move is entered.
+
+
+10. The Board Is Not Updated After a Move
+
+Possible causes:
+- The board display code is not inside the game loop.
+- The board is displayed only before updating the move.
+
+Solution:
+Display the board after every successful move using:
+
+board.get_cell(i, j);
+
+
+FINAL CHECKLIST
+
+[ ] Word_Game.h declares the WordBoard class.
+[ ] Word_Game.cpp implements update_board(), is_win(), and is_draw().
+[ ] main.cpp includes Word_Game.h.
+[ ] Both main.cpp and Word_Game.cpp are included in compilation.
+[ ] dic.txt exists in the working directory.
+[ ] Coordinates are consistently from 0 to 2.
+[ ] Empty cells are represented by '.'.
+[ ] Win and draw conditions are checked after every valid move.
+
+Compilation command:
+
+g++ -Wall -Wextra -g main.cpp Word_Game.cpp -o output/main.exe
